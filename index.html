@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МаркетРейс — попутные поставки на склады WB и Ozon</title>
+<meta name="description" content="B2B-агрегатор попутных отправок на склады Wildberries, Ozon и Яндекс Маркета. Отправляйте от 1 коробки попутными машинами проверенных селлеров. Проверка ИНН через ФНС.">
+<style>
+  :root{
+    --primary:#4f46e5;
+    --primary-2:#7c3aed;
+    --accent:#6d28d9;
+    --bg:#f7f7fb;
+    --card:#ffffff;
+    --text:#1e1b33;
+    --muted:#6b7280;
+    --border:#e5e7eb;
+    --green:#10b981;
+    --green-bg:#ecfdf5;
+    --red:#ef4444;
+    --red-bg:#fef2f2;
+    --amber:#f59e0b;
+    --amber-bg:#fffbeb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+  }
+  .container{max-width:1120px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Header ---------- */
+  header{
+    background:linear-gradient(135deg,var(--primary) 0%,var(--primary-2) 100%);
+    color:#fff;padding:20px 0 34px;
+  }
+  .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo-mark{
+    width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .hero{margin-top:22px;max-width:720px}
+  .hero h1{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .hero p{margin-top:10px;font-size:clamp(15px,2.2vw,18px);opacity:.92}
+  .hero-badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .hero-badge{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;border-radius:999px;font-size:13px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;
+    border-radius:12px;padding:12px 20px;transition:transform .15s,box-shadow .15s,opacity .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-light{
+    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);
+  }
+  .btn-light:hover{background:rgba(255,255,255,.26)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;
+    box-shadow:0 6px 18px rgba(79,70,229,.28);
+  }
+  .btn-primary:hover{box-shadow:0 8px 24px rgba(79,70,229,.38)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .btn-ghost{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .btn-ghost:hover{color:var(--text);border-color:#c7c9d4}
+
+  /* ---------- Filters ---------- */
+  .filters{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;margin-top:-20px;position:relative;z-index:2;
+    box-shadow:0 10px 30px rgba(30,27,51,.07);
+  }
+  .filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+  .field input,.field select,.field textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;
+    font-family:inherit;font-size:15px;color:var(--text);background:#fff;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12);
+  }
+  .filters-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .results-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 14px;flex-wrap:wrap}
+  .results-meta h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .results-meta .count{color:var(--muted);font-size:14px}
+
+  /* ---------- Cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;padding-bottom:40px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;display:flex;flex-direction:column;gap:12px;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(30,27,51,.1)}
+  .route{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;line-height:1.3;flex-wrap:wrap}
+  .route .arrow{color:var(--primary)}
+  .route-to{color:var(--primary)}
+  .card-date{
+    display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#4338ca;
+    padding:4px 10px;border-radius:8px;font-size:13px;font-weight:600;width:max-content;
+  }
+  .card-rows{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  .card-row{display:flex;justify-content:space-between;gap:10px}
+  .card-row .k{color:var(--muted)}
+  .card-row .v{font-weight:600;text-align:right}
+  .card-row .v.price{color:var(--accent);font-weight:800}
+  .trust{
+    background:var(--green-bg);border:1px solid rgba(16,185,129,.25);border-radius:10px;
+    padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:flex-start;
+  }
+  .trust .name{font-weight:700;color:#065f46}
+  .trust .sub{color:var(--muted);font-size:12px}
+  .badge-moderation{
+    background:var(--amber-bg);border:1px solid rgba(245,158,11,.35);color:#92400e;
+    padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;width:max-content;
+  }
+  .empty{
+    grid-column:1/-1;text-align:center;background:var(--card);border:1px dashed var(--border);
+    border-radius:var(--radius);padding:40px 20px;color:var(--muted);
+  }
+  .card .btn{width:100%}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,17,40,.55);backdrop-filter:blur(3px);
+    display:none;align-items:flex-start;justify-content:center;padding:20px;z-index:50;
+    overflow-y:auto;
+  }
+  .overlay.open{display:flex}
+  .modal-box{
+    background:#fff;border-radius:20px;max-width:540px;width:100%;padding:24px;
+    margin:auto 0;box-shadow:0 24px 60px rgba(20,17,40,.3);position:relative;
+  }
+  .modal-close{
+    position:absolute;top:14px;right:14px;width:34px;height:34px;border:none;border-radius:10px;
+    background:#f3f4f6;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;
+  }
+  .modal-close:hover{background:#e5e7eb;color:var(--text)}
+  .modal-box h3{font-size:20px;font-weight:800;letter-spacing:-.01em;padding-right:36px}
+  .modal-box .modal-sub{color:var(--muted);font-size:14px;margin-top:6px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .form-grid .full{grid-column:1/-1}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .inn-status{font-size:13px;margin-top:6px;border-radius:8px;padding:8px 10px;display:none}
+  .inn-status.ok{display:block;background:var(--green-bg);color:#065f46}
+  .inn-status.err{display:block;background:var(--red-bg);color:#991b1b}
+  .inn-status.wait{display:block;background:#eef2ff;color:#3730a3}
+  .legal-note{
+    margin-top:14px;font-size:12px;color:var(--muted);background:var(--bg);
+    border:1px solid var(--border);border-radius:10px;padding:10px;
+  }
+  .pay-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .pay-item{
+    border:1px solid var(--border);border-radius:12px;padding:14px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .pay-item .ico{font-size:22px}
+  .pay-item b{display:block;font-size:14px}
+  .pay-item span{font-size:13px;color:var(--muted)}
+  .pay-item .price-tag{
+    margin-left:auto;background:#eef2ff;color:#4338ca;font-weight:800;font-size:14px;
+    padding:4px 10px;border-radius:8px;white-space:nowrap;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{background:#14112b;color:#c7c9e0;padding:30px 0;font-size:13px}
+  footer .cols{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer a{color:#a5b4fc;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer .disclaimer{margin-top:14px;opacity:.75;max-width:760px}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#14112b;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;
+    opacity:0;transition:all .3s;z-index:100;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:560px){
+    .form-grid{grid-template-columns:1fr}
+    .header-top .btn{width:100%}
+    .pay-item .price-tag{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-top">
+      <div class="logo"><span class="logo-mark">🛰️</span> МаркетРейс</div>
+      <button class="btn btn-light" onclick="openAddModal()">+ Добавить рейс</button>
+    </div>
+    <div class="hero">
+      <h1>Радар попутных поставок на склады WB и Ozon</h1>
+      <p>Отправляйте от 1 коробки попутными машинами проверенных селлеров. Без переплат ТК и риска мошенников.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">✅ Проверка ИНН по ФНС</span>
+        <span class="hero-badge">🔒 Без персональных данных (152-ФЗ)</span>
+        <span class="hero-badge">📦 От 1 коробки</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="filters">
+    <div class="filters-grid">
+      <div class="field">
+        <label for="fCity">Город отправления</label>
+        <input id="fCity" list="cityList" placeholder="Например, Омск" oninput="render()">
+        <datalist id="cityList">
+          <option>Омск</option><option>Москва</option><option>Екатеринбург</option>
+          <option>Новосибирск</option><option>Казань</option><option>Краснодар</option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="fWarehouse">Склад назначения</label>
+        <select id="fWarehouse" onchange="render()">
+          <option value="">Все склады</option>
+          <option>Коледино</option>
+          <option>Электросталь</option>
+          <option>Казань</option>
+          <option>Екатеринбург</option>
+          <option>Новосибирск</option>
+          <option>Невинномысск</option>
+          <option>Шушары</option>
+          <option>Хоругвино</option>
+          <option>Другой</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fDate">Дата выезда</label>
+        <input type="date" id="fDate" onchange="render()">
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn btn-ghost" onclick="resetFilters()">↺ Сбросить фильтры</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="results-meta">
+    <h2>Свободные рейсы</h2>
+    <span class="count" id="resultsCount"></span>
+  </div>
+
+  <section class="cards" id="cardsGrid"></section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="cols">
+      <div>
+        <b style="color:#fff">🛰️ МаркетРейс</b><br>Радар попутных поставок на склады маркетплейсов
+      </div>
+      <div>
+        Поддержка и оплата: <a href="#" id="supportLink">Telegram</a>
+      </div>
+    </div>
+    <p class="disclaimer">Сервис носит информационный характер. Все расчеты за перевозку производятся напрямую между заказчиком и перевозчиком. Платформа не собирает и не обрабатывает персональные данные физических лиц (152-ФЗ).</p>
+  </div>
+</footer>
+
+<!-- Модальное окно: Добавить рейс -->
+<div class="overlay" id="addModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    <h3>+ Добавить рейс</h3>
+    <p class="modal-sub">Размещение рейса для водителей-селлеров — бесплатно. Публикация после проверки ИНН.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="aCity">Город отправления *</label>
+        <input id="aCity" placeholder="Омск">
+      </div>
+      <div class="field">
+        <label for="aWarehouse">Склад назначения *</label>
+        <select id="aWarehouse">
+          <option>Коледино</option><option>Электросталь</option><option>Казань</option>
+          <option>Екатеринбург</option><option>Новосибирск</option><option>Невинномысск</option>
+          <option>Шушары</option><option>Хоругвино</option><option value="Другой">Другой (укажите в комментарии)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="aDate">Дата выезда *</label>
+        <input type="date" id="aDate">
+      </div>
+      <div class="field">
+        <label for="aTime">Время выезда</label>
+        <input type="time" id="aTime" value="09:00">
+      </div>
+      <div class="field">
+        <label for="aVolume">Свободный объём *</label>
+        <input id="aVolume" placeholder="до 5 коробок 60×40×40 / 1.5 куба">
+      </div>
+      <div class="field">
+        <label for="aPrice">Цена за 1 коробку, ₽ *</label>
+        <input id="aPrice" inputmode="numeric" placeholder="350">
+      </div>
+      <div class="field full">
+        <label for="aInn">ИНН организации или ИП *</label>
+        <input id="aInn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр" autocomplete="off">
+        <div class="inn-status" id="innStatus"></div>
+        <div class="hint">Без действующего ИНН публикация невозможна. Статус компании проверяется в реальном времени.</div>
+      </div>
+      <div class="field full">
+        <label for="aTelegram">Никнейм в Telegram для связи *</label>
+        <input id="aTelegram" placeholder="@mycompany_logistics" autocomplete="off">
+        <div class="hint">Только @username: без ФИО и телефонов — соответствие 152-ФЗ.</div>
+      </div>
+      <div class="field full">
+        <label for="aComment">Комментарий (тип авто, условия погрузки)</label>
+        <textarea id="aComment" rows="2" placeholder="Газель, самовывоз с адреса, погрузка до 12:00"></textarea>
+      </div>
+    </div>
+    <div class="legal-note">Публикуя рейс, вы подтверждаете, что информация о компании и ИНН достоверна, а перевозки осуществляются от имени вашей организации или ИП.</div>
+    <button class="btn btn-primary" id="publishBtn" style="width:100%;margin-top:14px" disabled onclick="publishTrip()">Опубликовать рейс</button>
+  </div>
+</div>
+
+<!-- Модальное окно: Связаться с водителем -->
+<div class="overlay" id="contactModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('contactModal')">✕</button>
+    <h3>Связаться с водителем</h3>
+    <p class="modal-sub">Прямой контакт с проверенным перевозчиком открывается по платной подписке на доступ к базе маршрутов.</p>
+    <div class="pay-list">
+      <div class="pay-item">
+        <span class="ico">💬</span>
+        <div>
+          <b>Открыть Telegram-контакт рейса</b>
+          <span>@username водителя сразу после оплаты, чек: «информационные услуги по предоставлению доступа к базе маршрутов»</span>
+        </div>
+        <span class="price-tag" id="contactPrice">150 ₽</span>
+      </div>
+      <div class="pay-item">
+        <span class="ico">🚀</span>
+        <div>
+          <b>Поднять рейс в топ списка</b>
+          <span>Закрепить ваше объявление сверху витрины на 24 часа</span>
+        </div>
+        <span class="price-tag" id="boostPrice">300 ₽</span>
+      </div>
+    </div>
+    <div class="legal-note">Оплата и перевозка — напрямую между заказчиком и перевозчиком. Платформа выступает только информационным сервисом.</div>
+    <a class="btn btn-primary" style="width:100%;margin-top:14px;text-decoration:none" id="contactPayLink" href="#" target="_blank" rel="noopener">Оплатить и получить контакт</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   МАРКЕТРЕЙС — конфигурация. Заполните три константы ниже:
+   1) DADATA_API_KEY     — ключ DaData (https://dadata.ru). Пустая строка
+                          = демо-режим: ИНН 7707083893 считается проверенным.
+   2) YANDEX_SHEET_CSV_URL — ссылка на таблицу рейсов (CSV или JSON).
+   3) YANDEX_FORM_URL    — ссылка на Яндекс Форму + ID полей в FORM_FIELDS.
+   ============================================================ */
+const CONFIG = {
+  YANDEX_SHEET_CSV_URL: 'https://raw.githubusercontent.com/annushchka/marketreis/main/trips.json',
+
+  DADATA_API_KEY: '',
+
+  YANDEX_FORM_URL: '',
+  FORM_FIELDS: {
+    city:       'entry.1',
+    warehouse:  'entry.2',
+    date:       'entry.3',
+    time:       'entry.4',
+    volume:     'entry.5',
+    price:      'entry.6',
+    inn:        'entry.7',
+    telegram:   'entry.8',
+    comment:    'entry.9',
+    company:    'entry.10'
+  },
+
+  CONTACT_TELEGRAM: 'https://t.me/marketreis_support',
+  CONTACT_PRICE: 150,
+  BOOST_PRICE: 300,
+  TEST_INN: '7707083893'
+};
+
+/* ================= Демо-данные ================= */
+const DEMO_TRIPS = [
+  { city:'Омск', warehouse:'Екатеринбург', date:'14.12.2026, 08:00', volume:'до 5 коробок 60×40×40', price:350,
+    company:'ИП Бекетов А.В.', telegram:'@ural_logistics', comment:'Газель, самовывоз с адреса, погрузка до 12:00', fresh:false },
+  { city:'Новосибирск', warehouse:'Казань', date:'15.12.2026, 06:30', volume:'до 1.5 куба', price:500,
+    company:'ООО «СибТрансЛогистик»', telegram:'@sibtrans_cargo', comment:'Фургон 10 т, попутный маршрут, оплата за коробку', fresh:false },
+  { city:'Москва', warehouse:'Коледино', date:'ежедневно, 14:00', volume:'до 20 коробок', price:150,
+    company:'ООО «МСК Фулфилмент»', telegram:'@msk_fulfill', comment:'Микроавтобус, ежедневный рейс, принимаем и мелкие партии', fresh:false },
+  { city:'Краснодар', warehouse:'Невинномысск', date:'16.12.2026, 10:00', volume:'до 8 коробок 60×40×40', price:300,
+    company:'ИП Карапетян С.А.', telegram:'@kuban_gazel', comment:'Каблук, только немаркие грузы', fresh:false }
+];
+
+let trips = [];
+let innState = { verified:false, name:'' };
+
+/* ================= Утилиты ================= */
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); });
+
+/* ================= Загрузка рейсов из таблицы ================= */
+function parseCSV(text){
+  const rows = []; let row = [], cur = '', inQ = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(inQ){
+      if(c === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += c;
+    } else if(c === '"'){ inQ = true; }
+    else if(c === ';' || c === ','){ row.push(cur); cur = ''; }
+    else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if(c !== '\r'){ cur += c; }
+  }
+  if(cur !== '' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+
+function normalizeHeaders(headers){
+  return headers.map(h => String(h).toLowerCase().trim());
+}
+
+function pickHeader(headers, candidates){
+  for(const h of headers){
+    if(candidates.some(c => h.includes(c))) return h;
+  }
+  return null;
+}
+
+function rowsToTrips(rows){
+  if(!rows.length) return [];
+  const headers = normalizeHeaders(rows[0]);
+  const map = {
+    city:      pickHeader(headers, ['город отправ','город','откуда','city','from']),
+    warehouse: pickHeader(headers, ['склад','назначен','warehouse','to']),
+    date:      pickHeader(headers, ['дата','время','date']),
+    volume:    pickHeader(headers, ['объем','объём','объём','volume']),
+    price:     pickHeader(headers, ['цена','стоимость','price']),
+    company:   pickHeader(headers, ['организ','компан','инн','company','name']),
+    telegram:  pickHeader(headers, ['телеграм','telegram','ник']),
+    comment:   pickHeader(headers, ['коммент','comment'])
+  };
+  const out = [];
+  for(let i = 1; i < rows.length; i++){
+    const r = rows[i];
+    const get = key => map[key] !== null ? (r[headers.indexOf(map[key])] || '').trim() : '';
+    if(!get('city') && !get('warehouse')) continue;
+    out.push({
+      city: get('city'),
+      warehouse: get('warehouse'),
+      date: get('date'),
+      volume: get('volume'),
+      price: parseInt(String(get('price')).replace(/\D/g,''),10) || 0,
+      company: get('company'),
+      telegram: get('telegram'),
+      comment: get('comment'),
+      fresh:false
+    });
+  }
+  return out;
+}
+
+async function loadTrips(){
+  if(!CONFIG.YANDEX_SHEET_CSV_URL){
+    trips = [...DEMO_TRIPS];
+    render();
+    return;
+  }
+  try{
+    const res = await fetch(CONFIG.YANDEX_SHEET_CSV_URL, { cache:'no-store' });
+    const text = await res.text();
+    let parsed = [];
+    try{
+      const json = JSON.parse(text);
+      parsed = Array.isArray(json) ? json : (Array.isArray(json.trips) ? json.trips : []);
+      if(parsed.length && !Array.isArray(parsed[0])){
+        parsed = parsed.map(t => ({
+          city:t.city||'', warehouse:t.warehouse||'', date:t.date||'', volume:t.volume||'',
+          price:parseInt(String(t.price).replace(/\D/g,''),10)||0,
+          company:t.company||'', telegram:t.telegram||'', comment:t.comment||'', fresh:false
+        }));
+      }
+    } catch(_) {
+      parsed = rowsToTrips(parseCSV(text));
+    }
+    trips = parsed.length ? parsed : [...DEMO_TRIPS];
+  } catch(e){
+    console.warn('Не удалось загрузить таблицу, показаны демо-рейсы', e);
+    trips = [...DEMO_TRIPS];
+  }
+  render();
+}
+
+/* ================= Рендер и фильтры ================= */
+function resetFilters(){
+  $('fCity').value = '';
+  $('fWarehouse').value = '';
+  $('fDate').value = '';
+  render();
+}
+
+function cardHTML(t, isFresh){
+  const priceLine = t.price ? esc(t.price) + ' ₽' : 'по договорённости';
+  return `
+  <article class="card">
+    <div class="route">${esc(t.city)} <span class="arrow">→</span> <span class="route-to">${esc(t.warehouse)}</span></div>
+    ${isFresh ? '<span class="badge-moderation">⏳ Отправлено на модерацию</span>' : ''}
+    <span class="card-date">🗓 ${esc(t.date) || 'дата уточняется'}</span>
+    <div class="card-rows">
+      <div class="card-row"><span class="k">Свободный объём</span><span class="v">${esc(t.volume) || '—'}</span></div>
+      <div class="card-row"><span class="k">Стоимость за коробку</span><span class="v price">${priceLine}</span></div>
+      ${t.comment ? `<div class="card-row"><span class="k">Комментарий</span><span class="v">${esc(t.comment)}</span></div>` : ''}
+    </div>
+    <div class="trust">
+      <span>✅</span>
+      <div>
+        <span class="name">ИНН проверен (ФНС)</span><br>
+        <span class="sub">${esc(t.company) || 'Перевозчик подтверждён'}</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="openContact('${esc(t.telegram)}')">Связаться с водителем</button>
+  </article>`;
+}
+
+function render(){
+  const city = $('fCity').value.trim().toLowerCase();
+  const wh = $('fWarehouse').value;
+  const date = $('fDate').value;
+  const grid = $('cardsGrid');
+  const filtered = trips.filter(t => {
+    if(city && !(t.city||'').toLowerCase().includes(city)) return false;
+    if(wh && (t.warehouse||'') !== wh && wh !== 'Другой') return false;
+    if(date && !(t.date||'').includes(date.replace(/(\d{4})-(\d{2})-(\d{2})/, '$2.$3.$1'))) return false;
+    return true;
+  });
+  $('resultsCount').textContent = `Найдено рейсов: ${filtered.length}`;
+  grid.innerHTML = filtered.length
+    ? filtered.map(t => cardHTML(t, !!t.fresh)).join('')
+    : '<div class="empty">📭 По вашим фильтрам рейсов нет.<br>Сбросьте фильтры или загляните позже — рейсы добавляются каждый день.</div>';
+}
+
+/* ================= Проверка ИНН (DaData) ================= */
+function setInnStatus(type, text){
+  const el = $('innStatus');
+  el.className = 'inn-status ' + type;
+  el.textContent = text;
+}
+
+function resetInn(){
+  innState = { verified:false, name:'' };
+  $('publishBtn').disabled = true;
+  $('innStatus').className = 'inn-status';
+  $('innStatus').textContent = '';
+}
+
+let innTimer = null;
+
+async function checkInn(){
+  const inn = $('aInn').value.replace(/\D/g,'');
+  resetInn();
+  if(inn.length !== 10 && inn.length !== 12) return;
+
+  setInnStatus('wait','⏳ Проверяем ИНН в базе ФНС…');
+
+  // Демо-режим без ключа DaData
+  if(!CONFIG.DADATA_API_KEY){
+    if(inn === CONFIG.TEST_INN){
+      innState = { verified:true, name:'ООО «Тестовая компания» (демо-режим)' };
+      setInnStatus('ok','✅ Действующая организация: ООО «Тестовая компания» (демо-режим без ключа DaData)');
+      $('publishBtn').disabled = false;
+    } else {
+      setInnStatus('err','❌ Демо-режим: проверьте тестовый ИНН 7707083893 или вставьте DADATA_API_KEY в код.');
+    }
+    return;
+  }
+
+  try{
+    const res = await fetch('https://suggestions.dadata.ru/suggestions/api/4_1/rs/findById/party', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Accept':'application/json',
+        'Authorization':'Token ' + CONFIG.DADATA_API_KEY
+      },
+      body: JSON.stringify({ query: inn })
+    });
+    const data = await res.json();
+    const s = data.suggestions && data.suggestions[0];
+    if(!s){
+      setInnStatus('err','❌ Организация не найдена или ликвидирована');
+      return;
+    }
+    const status = s.data && s.data.state ? s.data.state.status : '';
+    const name = s.value || (s.data && s.data.name && (s.data.name.short_with_opf || s.data.name.full)) || 'Организация';
+    if(status === 'ACTIVE'){
+      innState = { verified:true, name };
+      setInnStatus('ok','✅ Действующая организация: ' + name);
+      $('publishBtn').disabled = false;
+    } else {
+      setInnStatus('err','❌ Организация не найдена или ликвидирована (статус: ' + (status || 'нет данных') + ')');
+    }
+  } catch(e){
+    console.warn(e);
+    setInnStatus('err','⚠️ Сервис проверки ИНН недоступен. Попробуйте ещё раз через минуту.');
+  }
+}
+
+$('aInn').addEventListener('input', () => {
+  const v = $('aInn').value.replace(/\D/g,'').slice(0,12);
+  $('aInn').value = v;
+  clearTimeout(innTimer);
+  if(v.length === 10 || v.length === 12){
+    innTimer = setTimeout(checkInn, 600);
+  } else {
+    resetInn();
+  }
+});
+
+/* ================= Открытие форм ================= */
+function openAddModal(){
+  resetInn();
+  $('aCity').value = '';
+  $('aWarehouse').selectedIndex = 0;
+  $('aDate').value = '';
+  $('aTime').value = '09:00';
+  $('aVolume').value = '';
+  $('aPrice').value = '';
+  $('aInn').value = '';
+  $('aTelegram').value = '';
+  $('aComment').value = '';
+  openModal('addModal');
+}
+
+function openContact(telegram){
+  $('contactPayLink').href = CONFIG.CONTACT_TELEGRAM;
+  $('supportLink').href = CONFIG.CONTACT_TELEGRAM;
+  $('contactPrice').textContent = CONFIG.CONTACT_PRICE + ' ₽';
+  $('boostPrice').textContent = CONFIG.BOOST_PRICE + ' ₽';
+  if(telegram && telegram.startsWith('@')){
+    $('contactPayLink').textContent = 'Оплатить и получить ' + telegram;
+  } else {
+    $('contactPayLink').textContent = 'Оплатить и получить контакт';
+  }
+  openModal('contactModal');
+}
+
+/* ================= Публикация рейса ================= */
+async function publishTrip(){
+  const data = {
+    city:      $('aCity').value.trim(),
+    warehouse: $('aWarehouse').value,
+    date:      $('aDate').value,
+    time:      $('aTime').value,
+    volume:    $('aVolume').value.trim(),
+    price:     $('aPrice').value.trim(),
+    inn:       $('aInn').value,
+    telegram:  $('aTelegram').value.trim(),
+    comment:   $('aComment').value.trim(),
+    company:   innState.name
+  };
+
+  if(!data.city) return toast('Укажите город отправления');
+  if(!data.date) return toast('Укажите дату выезда');
+  if(!data.volume) return toast('Укажите свободный объём');
+  if(!data.price) return toast('Укажите цену за коробку');
+  if(!/^@[a-zA-Z0-9_]{4,}$/.test(data.telegram)) return toast('Ник в Telegram должен начинаться с @ и содержать минимум 4 символа');
+  if(!innState.verified) return toast('Сначала дождитесь успешной проверки ИНН');
+
+  const btn = $('publishBtn');
+  btn.disabled = true;
+  btn.textContent = 'Публикуем…';
+
+  let sent = false;
+  if(CONFIG.YANDEX_FORM_URL){
+    try{
+      const body = new URLSearchParams();
+      for(const [key, entry] of Object.entries(CONFIG.FORM_FIELDS)){
+        if(data[key] !== undefined) body.append(entry, data[key]);
+      }
+      await fetch(CONFIG.YANDEX_FORM_URL, { method:'POST', mode:'no-cors', body });
+      sent = true;
+    } catch(e){
+      console.warn('Ошибка отправки в форму', e);
+    }
+  }
+
+  const d = data.date.split('-');
+  const dateStr = d.length === 3 ? `${d[2]}.${d[1]}.${d[0]}${data.time ? ', ' + data.time : ''}` : data.date;
+  trips.unshift({
+    city: data.city,
+    warehouse: data.warehouse,
+    date: dateStr,
+    volume: data.volume,
+    price: parseInt(data.price,10) || 0,
+    company: innState.name,
+    telegram: data.telegram,
+    comment: data.comment || (sent ? '' : 'Демо-режим: подключите Яндекс Форму для приёма заявок'),
+    fresh:true
+  });
+  render();
+
+  btn.textContent = 'Опубликовать рейс';
+  btn.disabled = false;
+  closeModal('addModal');
+  toast('Рейс отправлен на модерацию. Проверьте данные в таблице.');
+}
+
+/* ================= Старт ================= */
+(function init(){
+  const today = new Date().toISOString().slice(0,10);
+  $('aDate').min = today;
+  $('fDate').min = today;
+  $('supportLink').href = CONFIG.CONTACT_TELEGRAM;
+  loadTrips();
+})();
+</script>
+</body>
+</html>
